@@ -9,34 +9,35 @@ th,td { border:1px solid #ccc; padding:6px; text-align:right; }
 <p>3–5 שעות השבוע. דגימות בשלישי ובחמישי בערב, סקירה משותפת בשבת בערב.</p>
 <h2>1) למה הנושא חשוב ואיזה פער הוא סוגר</h2>
 <p>הפער הוא לא "איך משתמשים" אלא איך הדברים באמת עובדים מתחת — כדי להשתמש בפתרונות בצורה חדשנית וחכמה, ולא רק כפי שהפריימוורק מציע.</p>
-<p>כשאת בונה אייג׳נט בידיים, בלי Mastra ובלי הארנס מוכן, את מגלה שהאייג׳נט הוא לא המודל לבדו: הוא מודל + הארנס (כל הקוד שסביבו) + כלים + סביבה שבה הכלים פועלים. בתוך ההארנס יושבת לולאה שמחברת את כולם. עיקר ההנדסה שלך נמצא בהארנס, לא בתוך המודל. מי שמבינה את ההפרדה הזו יכולה לחזות כשלים לפני שהם קורים (לולאה שלא עוצרת, כלי שהומצא, עלות שמתפוצצת), לבחור ארכיטקטורה מתוך שיפוט, ולדבג מערכת של אחרים — כולל Claude Code ו־AgentCore — כי היא יודעת אילו רכיבים לחפש. זה גם הזרע של הפרויקט המצטבר שילווה אותנו עד שבוע 11.</p>
+<p>כשאת בונה אייג׳נט בידיים, בלי Mastra ובלי harness מוכן, את מגלה שהאייג׳נט הוא לא המודל לבדו. בנוסחה המקובלת: agent = model + harness, כאשר ה־harness הוא כל שכבת התוכנה שסביב המודל, והכלים והסביבה הם מה שהוא מחבר אל המודל ומפעיל בשמו. בתוך ה־harness יושבת לולאה שמחברת את כולם. עיקר ההנדסה שלך נמצא ב־harness, לא בתוך המודל. מי שמבינה את ההפרדה הזו יכולה לחזות כשלים לפני שהם קורים (לולאה שלא עוצרת, כלי שהומצא, עלות שמתפוצצת), לבחור ארכיטקטורה מתוך שיפוט, ולדבג מערכת של אחרים — כולל Claude Code ו־AgentCore — כי היא יודעת אילו רכיבים לחפש. זה גם הזרע של הפרויקט המצטבר שילווה אותנו עד שבוע 11.</p>
 <h2>2) המנגנון לעומק</h2>
-<h3>שלושה מושגים שלא לערבב: מודל, הארנס, לולאה</h3>
-<p><strong>המודל</strong> הוא רכיב ההסקה: מקבל הקשר (הודעות + הגדרות כלים) ומחזיר פלט — טקסט, או בקשה מובנית לקרוא לכלי. שתי דיוקים חשובים: הוא לא פונקציה טהורה (עם דגימה, אותו קלט יכול לתת פלט שונה), והוא סטטלס רק במובן הצר שאין לו זיכרון שיחה בין קריאות — מה שלא נשלח שוב בהקשר, הוא לא "זוכר". (יש APIs שמציעים ניהול שיחה בצד הספק, וכלים מובנים שרצים אצל הספק; אז חלק מההארנס פשוט יושב אצל הספק במקום אצלך.) המודל עצמו לא מבצע פעולות בעולם: הוא מייצר בקשות.</p>
-<p><strong>ההארנס (harness)</strong> הוא כל הקוד שסביב המודל והופך אותו לאייג׳נט עובד: הרכבת ההקשר, שליחת הקריאה, פענוח הפלט, ולידציה וביצוע של כלים, שמירת מצב, הרשאות, תנאי עצירה, לוגים וטיפול בשגיאות. כשהשבוע את כותבת אייג׳נט בלי פריימוורק, את בעצם כותבת הארנס קטן. ב־Claude Code, ב־Mastra וב־AgentCore מישהו אחר כתב אותו בשבילך.</p>
-<p><strong>הלולאה (loop)</strong> היא רק רכיב אחד בתוך ההארנס — זרימת השליטה שחוזרת על עצמה: הרכיבי הקשר ← קראי למודל ← אם ביקש כלי, בצעי והוסיפי את התוצאה ← חזרי, עד תנאי עצירה. לכן "אייג׳נט הוא לולאה" הוא קיצור מטעה: הלולאה היא המנוע שמסובב את המערכת, אבל האייג׳נט הוא המערכת כולה — מודל, הארנס, כלים וסביבה.</p>
-<p>ולגבי באגים: לא נכון ש"כמעט כל באג הוא באג הארנס". הזיות, בחירת כלי שגויה ושגיאות היסק הן של המודל. אבל ההארנס הוא המקום שבו את יכולה לתפוס, להגביל ולהתאושש מהן — ולכן שם נמצא רוב כוח ההנדסה שלך.</p>
+<h3>שלושה מושגים שלא לערבב: מודל, harness, לולאה</h3>
+<p><strong>המודל</strong> הוא רכיב ההסקה: מקבל הקשר (הודעות + הגדרות כלים) ומחזיר פלט מובנה שיכול לכלול טקסט, בקשת כלי אחת או יותר, ולעיתים בלוקים נוספים (reasoning, citations, structured output), בהתאם ל־API. שתי דיוקים חשובים: הוא לא פונקציה טהורה (עם דגימה, אותו קלט יכול לתת פלט שונה), והוא סטטלס רק במובן הצר שאין לו זיכרון שיחה בין קריאות — מה שלא נשלח שוב בהקשר, הוא לא "זוכר". (יש APIs שמציעים ניהול שיחה בצד הספק, וכלים מובנים שרצים אצל הספק; אז חלק מה־harness פשוט יושב אצל הספק במקום אצלך.) המודל עצמו לא מבצע פעולות בעולם: הוא מייצר בקשות.</p>
+<p><strong>ה־harness (harness)</strong> הוא כל שכבת התוכנה שסביב המודל והופכת אותו לאייג׳נט עובד: הרכבת ההקשר, שליחת הקריאה, פענוח הפלט, אימות וביצוע של כלים, שמירת מצב, הרשאות, תנאי עצירה, לוגים וטיפול בשגיאות. שימי לב: harness הוא מונח מתפתח, לא תקן סגור — מקורות שונים מציירים את הגבול שלו במקומות שונים (יש מי שכוללים רק לולאה ו־tool dispatch, ויש מי שכוללים גם prompts, memory, sandbox ו־observability), ולכן בראיון כדאי להגדיר למה את מתכוונת לפני שאת משתמשת במונח. כשהשבוע את כותבת אייג׳נט בלי פריימוורק, את בעצם כותבת harness קטן. ב־Claude Code וב־Mastra חלק גדול ממנו מסופק לך; ב־AgentCore זה תלוי אם את משתמשת ב־Runtime (הלולאה שלך) או ב־Harness המנוהל (לולאה של AWS).</p>
+<p><strong>הלולאה (loop)</strong> היא רק רכיב אחד בתוך ה־harness — זרימת השליטה שחוזרת על עצמה: הרכיבי הקשר ← קראי למודל ← אם ביקש כלי, בצעי והוסיפי את התוצאה ← חזרי, עד תנאי עצירה. לכן "אייג׳נט הוא לולאה" הוא קיצור מטעה: הלולאה היא המנוע שמסובב את המערכת, אבל האייג׳נט הוא המערכת כולה — model + harness.</p>
+<p>ועוד הבחנה שסביר שתעלה בראיון, בניסוח של Anthropic: לא כל לולאת LLM היא agent. אם מסלול הצעדים קבוע מראש בקוד, זה <strong>workflow</strong>. ב־<strong>agent</strong> המודל מחליט באופן דינמי מה הצעד הבא ואילו כלים להפעיל, בתוך הגבולות שה־harness אוכף.</p>
+<p>ולגבי באגים: לא נכון ש"כמעט כל באג הוא באג harness". הזיות, בחירת כלי שגויה ושגיאות היסק הן של המודל. אבל ה־harness הוא המקום שבו את יכולה לתפוס, להגביל ולהתאושש מהן — למפתחת שלא משנה את משקולות המודל, זה אחד המקומות המרכזיים לשפר אמינות ובקרה.</p>
 <h3>הרכיבים וזרימת השליטה</h3>
 <ol>
-<li><strong>הקשר (context)</strong> — כל מה שהמודל רואה בקריאה אחת: system prompt, היסטוריית הודעות, הגדרות כלים, תוצאות כלים קודמות. זהו "הזיכרון" היחיד שלו בקריאה הזו. ההארנס מרכיב אותו בכל סיבוב — בדרך כלל מוסיף להיסטוריה הקיימת ושולח אותה שוב (לפעמים עם cache בצד הספק).</li>
-<li><strong>כלים (tools)</strong> — פונקציות שלך עם שם, תיאור וסכמת קלט. המודל לא קורא להן; הוא מבקש קריאה, וההארנס מחליט אם ואיך לבצע.</li>
-<li><strong>מצב (state)</strong> — מה שההארנס שומר בין סיבובים: ההיסטוריה, מונה צעדים, תקציב טוקנים/זמן, תוצאות ביניים. המצב חי אצלך, לא אצל המודל; ההקשר הוא ההקרנה של חלק מהמצב אל המודל בסיבוב נתון.</li>
+<li><strong>הקשר (context)</strong> — כל מה שהמודל רואה בקריאה אחת: system prompt, היסטוריית הודעות, הגדרות כלים, תוצאות כלים קודמות. זהו זיכרון העבודה של הקריאה: כל המידע הספציפי למשימה ולשיחה שהמודל יכול להשתמש בו באותו סיבוב, בנוסף לידע ולנטיות שכבר מקודדים במשקולות מהאימון. ה־harness מרכיב אותו בכל סיבוב — בדרך כלל מוסיף להיסטוריה הקיימת ושולח אותה שוב (לפעמים עם cache בצד הספק).</li>
+<li><strong>כלים (tools)</strong> — פונקציות שלך עם שם, תיאור וסכמת קלט. המודל לא קורא להן; הוא מבקש קריאה, וה־harness מחליט אם ואיך לבצע.</li>
+<li><strong>מצב (state)</strong> — מה שה־harness שומר בין סיבובים: ההיסטוריה, מונה צעדים, תקציב טוקנים/זמן, תוצאות ביניים. המודל עצמו לא שומר את מצב השיחה בין קריאות. המצב נשמר מחוץ למודל — אצלך, אצל ספק ה־API, בשירות memory מנוהל, בבסיס נתונים או בסביבה החיצונית — וההקשר הוא ההקרנה של חלק מהמצב אל המודל בסיבוב נתון.</li>
 <li><strong>לולאה (loop)</strong> — הרכבת הקשר ← קריאה למודל ← אם ביקש כלי, ביצוע והוספת תוצאה למצב/להקשר ← חזרה.</li>
-<li><strong>עצירה (stopping)</strong> — המודל החזיר תשובה סופית בלי בקשת כלי (וההארנס מקבל אותה כסיום), או שנגמר התקציב (צעדים/טוקנים/זמן), או שגיאה שאי אפשר להתאושש ממנה, או אישור אנושי נדרש.</li>
-<li><strong>הרשאות וגבולות</strong> — המודל מציע; ההארנס אוכף. לעולם לא סומכים על המודל שיגביל את עצמו.</li>
+<li><strong>עצירה והשהיה (stopping / suspension)</strong> — סיום תקין הוא לא רק "אין בקשת כלי": תשובה בלי כלי יכולה להיות גם חיתוך בגלל max_tokens, סירוב, או עצירת guardrail. ה־harness בודק את סיבת העצירה של הספק (למשל <code>stop_reason: "end_turn"</code> ב־Anthropic) ומחליט מה נחשב סיום. בנפרד: עצירת תקציב (צעדים/טוקנים/זמן — תקציב של ה־harness, לא של המודל), שגיאה שאי אפשר להתאושש ממנה, והשהיה לאישור אנושי או לקלט חיצוני, שממנה בדרך כלל אפשר להמשיך (resume) ולאו דווקא סיום סופי.</li>
+<li><strong>הרשאות וגבולות</strong> — המודל מציע; ה־harness בודק ומגביל, ומערכת היעד (API, DB, IAM, sandbox) אוכפת הרשאות באופן עצמאי. לא סומכים על המודל שיגביל את עצמו, וגם לא רק על ה־harness.</li>
 </ol>
-<p>תוצאת כלי נכנסת חזרה כהודעה בהקשר, והמודל "רואה" אותה רק בסיבוב הבא. אין ערוץ צדדי. תוצאת כלי ענקית שורפת הקשר ועלות בכל סיבוב מחדש — ההיסטוריה נשלחת שוב ושוב.</p>
+<p>במודל client-tool בסיסי, המודל עצמו מקבל את תוצאת הכלי רק כשהיא מוחזרת אליו בהקשר של הקריאה הבאה. זה לא אומר שאין ערוצים אחרים במערכת: streaming, hooks, כלים שרצים בצד הספק ושינויי מצב בעולם (קובץ, DB, API) קיימים מחוץ להקשר, גם אם המודל עוד לא "ראה" אותם. תוצאת כלי ענקית שורפת הקשר ועלות בכל סיבוב מחדש — ההיסטוריה נשלחת שוב ושוב.</p>
 <h3>אופני כשל</h3>
 <ul>
-<li><strong>לולאה שלא עוצרת:</strong> תקציב צעדים קשיח בהארנס, לא בקשה מנומסת בפרומפט.</li>
-<li><strong>כלי מומצא / ארגומנטים פסולים:</strong> לוולד ולהחזיר שגיאה כהודעה שהמודל יכול להתאושש ממנה — לא לקרוס.</li>
+<li><strong>לולאה שלא עוצרת:</strong> תקציב צעדים קשיח ב־harness, לא בקשה מנומסת בפרומפט.</li>
+<li><strong>כלי מומצא / ארגומנטים פסולים:</strong> גם אם ה־API מגביל את שמות הכלים או אוכף סכמה במצב strict, עדיין צריך לאמת ערכים, הרשאות ומשמעות עסקית לפני ביצוע, ולהחזיר שגיאה מובנית שהמודל יכול להתאושש ממנה — לא לקרוס.</li>
 <li><strong>כלי שנכשל:</strong> מחזירים שגיאה למודל, מנסים שוב, או עוצרים? החלטה עיצובית.</li>
 <li><strong>עצירה מוקדמת/מאוחרת מדי:</strong> קריטריון סיום טוב הוא לרוב בדיקה דטרמיניסטית שלך.</li>
-<li><strong>ניפוח הקשר ועלות:</strong> עלות צומחת בערך ריבועית עם מספר הצעדים אם לא דוחסים (שבוע 2).</li>
+<li><strong>ניפוח הקשר ועלות:</strong> אם כל צעד מוסיף בערך כמות קבועה של טוקנים וכל ההיסטוריה נשלחת ומחויבת מחדש בכל קריאה, סך טוקני הקלט המצטבר גדל בקירוב ריבועית במספר הצעדים. prompt caching, דחיסה וסיכום משנים את העלות בפועל (שבוע 2).</li>
 <li><strong>Prompt injection דרך תוצאות כלים:</strong> לעומק בשבוע 4.</li>
 </ul>
 <h3>טרייד־אופים</h3>
-<p>יותר חופש למודל = יותר גמישות ויותר כשלים; יותר חוקים בהארנס = יותר שליטה. כלי אחד גדול מול כמה צרים. תקציב נדיב מול עלות ולטנסי. השבוע את מרגישה אותם בקוד, כדי ששבוע 6 יהיה מבוסס ניסיון.</p>
+<p>כהיוריסטיקה: יותר חופש למודל נותן גמישות אך מגדיל שטח כשל; גבולות טובים ב־harness מגדילים שליטה, אך גבולות נוקשים או שגויים יכולים לפגוע בהתאוששות ובביצוע. כלי אחד גדול מול כמה צרים. תקציב נדיב מול עלות ולטנסי. השבוע את מרגישה אותם בקוד, כדי ששבוע 6 יהיה מבוסס ניסיון.</p>
 <h3>חיבור לסטאק</h3>
 <table>
 <thead>
@@ -45,48 +46,54 @@ th,td { border:1px solid #ccc; padding:6px; text-align:right; }
 <th>אצלך השבוע</th>
 <th>Claude Code</th>
 <th>Mastra</th>
-<th>Bedrock / AgentCore</th>
+<th>Bedrock Converse</th>
+<th>AgentCore</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>לולאה</td>
 <td><code>while</code> ידני</td>
-<td>לולאה פנימית</td>
-<td><code>Agent.generate</code></td>
-<td>Converse + tool use; AgentCore כ־runtime</td>
+<td>לולאה פנימית של Anthropic</td>
+<td><code>agent.generate()</code> / <code>agent.stream()</code></td>
+<td>אין לולאה: קריאת מודל אחת בכל פעם, הלולאה בקוד שלך</td>
+<td>Runtime מארח את קוד האייג׳נט שלך; Harness הוא לולאה מנוהלת אופציונלית מעל Runtime</td>
 </tr>
 <tr>
 <td>הקשר</td>
 <td>מערך הודעות</td>
-<td>system + AGENTS.md + דחיסה</td>
-<td>memory/threads</td>
-<td>היסטוריה בכל קריאה; AgentCore Memory</td>
+<td>system prompt + היסטוריה + <code>CLAUDE.md</code> (או <code>AGENTS.md</code> כחלופה בתנאים מסוימים) + auto memory + compaction</td>
+<td>instructions + Memory אופציונלי עם storage, <code>resource</code> ו־<code>thread</code></td>
+<td>שולחים את ההיסטוריה הרלוונטית בכל קריאה; אין שמירת שיחה בצד Bedrock</td>
+<td>Memory אופציונלי (short-term/long-term) שמאחזרים ומזריקים להקשר; לא נכנס אוטומטית</td>
 </tr>
 <tr>
 <td>כלים</td>
 <td>פונקציה + סכמה</td>
-<td>Read/Edit/Bash/MCP</td>
-<td>tools עם Zod</td>
-<td><code>toolConfig</code>; Gateway</td>
+<td>כלים מובנים כגון <code>Read</code>, <code>Edit</code>, <code>Bash</code>, ועוד כלים דרך MCP servers</td>
+<td><code>createTool</code>, בדרך כלל עם Zod schemas לקלט/פלט</td>
+<td><code>toolConfig</code>/<code>toolSpec</code> עם JSON Schema; המודל מחזיר <code>toolUse</code>, הביצוע בקוד שלך, מחזירים <code>toolResult</code></td>
+<td>Gateway חושף APIs/Lambda ככלי MCP ומחבר ל־MCP servers, עם auth/policy; שכבה נפרדת מ־<code>toolConfig</code></td>
 </tr>
 <tr>
 <td>עצירה</td>
 <td><code>maxSteps</code></td>
-<td>הרשאות ואישורים</td>
-<td><code>maxSteps</code></td>
-<td>תקציבים ו־IAM</td>
+<td>תשובה בלי tool calls; ב־SDK/print גם <code>maxTurns</code>/<code>maxBudgetUsd</code> אופציונליים. הרשאות הן gating לביצוע כלים, לא עצירה</td>
+<td><code>maxSteps</code> (ברירת מחדל 5 בתיעוד הנוכחי), <code>stopWhen</code>, אישור כלים</td>
+<td><code>stopReason</code> ומגבלות inference לכל קריאה; מספר הסיבובים בקוד שלך</td>
+<td>ב־Harness: <code>maxIterations</code>/<code>maxTokens</code>/<code>timeoutSeconds</code>. IAM ו־Policy הם הרשאות, לא עצירה</td>
 </tr>
 <tr>
 <td>תצפיתיות</td>
 <td>לוג JSON</td>
-<td>transcript</td>
-<td>traces</td>
-<td>CloudWatch / traces</td>
+<td>session transcripts מקומיים ב־JSONL</td>
+<td>traces כש־observability מוגדרת</td>
+<td>לוגים/מדדים של קריאות ה־API</td>
+<td>AgentCore Observability ב־CloudWatch; traces/spans מפורטים לקוד מותאם אישית דורשים instrumentation</td>
 </tr>
 </tbody>
 </table>
-<p>בכל שורה מישהו כתב את ההארנס. השבוע זו את.</p>
+<p>בכל שורה צריך לשאול מי כתב כל חלק ב־harness, מי מריץ אותו, ומי אחראי למגבלות ולהרשאות. ב־Claude Code זו Anthropic; ב־Mastra ה־framework נותן חלקים מרכזיים ואת עדיין כותבת instructions, כלים ומדיניות; ב־Converse וב־AgentCore Runtime הלולאה שלך; ב־AgentCore Harness הלולאה מנוהלת ואת מגדירה מודל, prompt, כלים ומגבלות. השבוע את כותבת את כולו בעצמך.</p>
 <h2>3) דוגמאות מימוש</h2>
 <pre><code class="language-text">agent-lab/
   briefs/       # הסברי השבועות
@@ -98,33 +105,41 @@ th,td { border:1px solid #ccc; padding:6px; text-align:right; }
   runs/         # לוגי ריצות
   NOTES.md      # המודל המנטלי במילים שלך
 </code></pre>
-<pre><code class="language-ts">type StopReason = &quot;done&quot; | &quot;max_steps&quot; | &quot;budget&quot; | &quot;error&quot;;
+<pre><code class="language-ts">// דוגמה לפי Anthropic Messages API: system הוא פרמטר נפרד, לא הודעה;
+// בלוקי tool_use חוזרים מהמודל, ומחזירים tool_result עם tool_use_id תואם.
+type RunOutcome = &quot;done&quot; | &quot;max_steps&quot; | &quot;provider_stop&quot; | &quot;error&quot;;
 
 async function runAgent(task: string, maxSteps = 8) {
-  const messages = [{ role: &quot;system&quot;, content: SYSTEM }, { role: &quot;user&quot;, content: task }];
+  const messages = [{ role: &quot;user&quot;, content: task }];
   for (let step = 1; step &lt;= maxSteps; step++) {
-    const res = await callModel({ messages, tools: [toolDef] });
-    logTurn({ step, usage: res.usage, stopReason: res.stopReason, content: res.content });
+    const res = await callModel({ system: SYSTEM, messages, tools: [toolDef] });
+    logTurn({ step, usage: res.usage, stopReason: res.stop_reason, content: res.content });
     const toolCalls = res.content.filter(b =&gt; b.type === &quot;tool_use&quot;);
-    if (toolCalls.length === 0) return { answer: textOf(res), stop: &quot;done&quot; as StopReason, step };
-    messages.push({ role: &quot;assistant&quot;, content: res.content });
-    for (const call of toolCalls) {
-      const result = await executeToolSafely(call);
-      messages.push({ role: &quot;user&quot;, content: [{ type: &quot;tool_result&quot;, toolUseId: call.id, content: result }] });
+    if (toolCalls.length === 0) {
+      // היעדר כלי אינו בהכרח הצלחה: בודקים את סיבת העצירה של הספק
+      return res.stop_reason === &quot;end_turn&quot;
+        ? { answer: textOf(res), outcome: &quot;done&quot; as RunOutcome, step }
+        : { answer: textOf(res), outcome: &quot;provider_stop&quot; as RunOutcome, step, stopReason: res.stop_reason };
     }
+    messages.push({ role: &quot;assistant&quot;, content: res.content });
+    const results = [];
+    for (const call of toolCalls) results.push(await executeToolSafely(call));
+    messages.push({ role: &quot;user&quot;, content: results }); // כל התוצאות בהודעה אחת
   }
-  return { answer: null, stop: &quot;max_steps&quot; as StopReason, step: maxSteps };
+  return { answer: null, outcome: &quot;max_steps&quot; as RunOutcome, step: maxSteps };
 }
 </code></pre>
 <p>חלש מול טוב — טיפול בכלי שנכשל:</p>
 <pre><code class="language-ts">// חלש: בולעים שגיאה, המודל ממציא המשך
 const out = await tool(args).catch(() =&gt; &quot;&quot;);
 
-// טוב: שגיאה מובנית שהמודל יכול להתאושש ממנה
+// טוב: שגיאה מובנית במבנה של ה-API, שהמודל יכול להתאושש ממנה
 try {
-  return { ok: true, data: await tool(validate(args)) };
+  const data = await tool(validate(args));
+  return { type: &quot;tool_result&quot;, tool_use_id: call.id, content: JSON.stringify(data) };
 } catch (e) {
-  return { ok: false, error: `${e.name}: ${e.message}`, hint: &quot;נסי ארגומנטים אחרים או כלי אחר&quot; };
+  const message = e instanceof Error ? e.message : &quot;unknown tool error&quot;;
+  return { type: &quot;tool_result&quot;, tool_use_id: call.id, content: message, is_error: true };
 }
 </code></pre>
 <h2>4) משימות השבוע (3–5 שעות)</h2>
@@ -136,7 +151,7 @@ try {
 <h2>5) תוצר ורפלקציה לשבת</h2>
 <p>אייג׳נט מינימלי עובד, לוגים, ניסויי שבירה, טבלת מדידה, דיאגרמה ומודל מנטלי.</p>
 <ol>
-<li>איפה הופתעת — מה חשבת שהמודל עושה וגילית שההארנס עושה?</li>
+<li>איפה הופתעת — מה חשבת שהמודל עושה וגילית שה־harness עושה?</li>
 <li>איזה כשל היה הכי קשה לחזות, ואיזו הגנה הייתה מונעת אותו?</li>
 <li>"מה זה אייג׳נט" בשלושה משפטים, עכשיו?</li>
 <li>מה לבדוק מול Mastra או AgentCore בעבודה האמיתית?</li>
